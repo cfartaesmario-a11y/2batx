@@ -1182,13 +1182,13 @@ const WS_LIST=[
   ['docs','MCF Docs','/mcf/docs/','linear-gradient(145deg,#5b7fff,#2448c9)','<path d="M6 3h8l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
   ['dt','MCF dt','/mcf/dt/','linear-gradient(145deg,#ff6b6b,#b3121e)','<path d="M4 20L20 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 20V8l12 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'],
   ['carpesano','MCF Carpesano','/mcf/carpesano/','linear-gradient(145deg,#4b4b55,#18181b)','<path d="M8 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 7h4M4 12h4M4 17h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M11 9h5M11 13h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
-  ['derivats','Derivats','/mcf/derivats/','linear-gradient(145deg,#3fb8a0,#14705f)','<path d="M4 19L9.5 5l5.5 14M6.2 14h6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 9h5M18.5 6.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
   ['games','MCF Games','/mcf/games/','linear-gradient(145deg,#ff5c63,#b36bff)','<path d="M7 9h10a4 4 0 0 1 3.9 4.9l-.6 2.6a2.3 2.3 0 0 1-3.9 1L14.6 15H9.4l-1.8 2.5a2.3 2.3 0 0 1-3.9-1l-.6-2.6A4 4 0 0 1 7 9z" fill="currentColor"/>'],
+  ['eng','English U3','https://claude.ai/artifact/XeH7Zu7CiYcgSELTtn6sLr','linear-gradient(145deg,#2fa39a,#0f5f5a)','<path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8h5M9 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
   ['home','Inicio','/mcf/','linear-gradient(145deg,#ffffff,#9a9a9a)','<g transform="rotate(45 12 12)"><path fill="#000" d="'+WS_PL+'"/></g>']];
 function wsRender(){const p=$('#mcfWs');const n=CUR?esc(myName()):'';
   p.innerHTML=`<div class="wsh"><span class="pl"><svg viewBox="0 0 24 24"><g transform="rotate(45 12 12)"><path fill="currentColor" d="${WS_PL}"/></g></svg></span><span>MCF Workspace<small>${n?'Una cuenta para todo, '+n:'Una cuenta para todas tus apps'}</small></span></div>
   <div class="wsg">${WS_LIST.map(([id,name,url,g,ico])=>{const ic=`<span class="wsi" style="--g:${g}"><svg viewBox="0 0 24 24">${ico}</svg></span>`;
-    return url?`<a class="wsa" href="${WS_B+url}">${ic}<span>${name}</span></a>`:`<div class="wsa here">${ic}<span>${name}</span><span class="wst">AQUÍ</span></div>`}).join('')}</div>
+    return url?`<a class="wsa" href="${/^https?:/.test(url)?url:WS_B+url}" ${/^https?:/.test(url)?'target="_blank" rel="noopener"':''}>${ic}<span>${name}</span></a>`:`<div class="wsa here">${ic}<span>${name}</span><span class="wst">AQUÍ</span></div>`}).join('')}</div>
   <div class="wsf"><span>${n?'Conectado como <b style="color:var(--ink)">'+n+'</b>':'Entra para usarlas todas'}</span><a href="${WS_B}/mcf/">Ver todo</a></div>`}
 function wsToggle(o){const p=$('#mcfWs');o=o==null?p.hidden:o;if(o)wsRender();p.hidden=!o;document.querySelectorAll('[data-ws]').forEach(b=>b.setAttribute('aria-expanded',String(o)))}
 document.addEventListener('click',e=>{if(e.target.closest('[data-ws]')){e.stopPropagation();wsToggle();return}const p=$('#mcfWs');if(p&&!p.hidden&&!e.target.closest('#mcfWs'))wsToggle(false)});
@@ -1281,11 +1281,11 @@ function vHoy(){
     <div class="hero-r"><div class="clock num" id="clock">${pad(n.getHours())}:${pad(n.getMinutes())}<small>${pad(n.getSeconds())}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-new="block">${I.plus}Bloque de estudio</button><button class="btn" data-new="exam">${I.plus}Examen</button><button class="btn primary" data-new="task">${I.plus}Deber</button></div></div>
   </div>
   ${reqHTML()}
-  ${IS_ADMIN?`<section class="panel" style="margin-bottom:18px">
-    <h2>Repaso · English Unit 3<span class="count">solo lo ves tú</span></h2>
+  <section class="panel" style="margin-bottom:18px">
+    <h2>Repaso · English Unit 3<span class="count">examen 15 de diciembre</span></h2>
     <p class="hint" style="margin-top:0">Teoría de modal verbs y 394 ejercicios de vocabulary y grammar con los mismos formatos del libro.</p>
     <a class="btn primary" href="https://claude.ai/artifact/XeH7Zu7CiYcgSELTtn6sLr" target="_blank" rel="noopener" style="text-decoration:none;color:var(--on-pen)">Abrir la práctica</a>
-  </section>`:''}
+  </section>
   <section class="panel" style="margin-bottom:18px">
     <h2>Las próximas dos semanas</h2>
     <div class="strip">${stripHTML()}</div>
