@@ -13,7 +13,7 @@ try{var pl=localStorage.getItem("2batx.palette");if(pl){document.documentElement
 <meta name="apple-mobile-web-app-title" content="MCF Calendar">
 <meta name="application-name" content="MCF Calendar">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-npw/HSVmU8f4wZfxqI/fzDGQLKipBWI4CjFn4AfE4AY=' 'sha256-o8GJvdn1xS2IVSdg0ZZNmpuvYpQpbbhl1zmG8ba86XA=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com https://www.gstatic.com; connect-src 'self' https://*.googleapis.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://www.google.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://appleid.apple.com https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-npw/HSVmU8f4wZfxqI/fzDGQLKipBWI4CjFn4AfE4AY=' 'sha256-LBO5yXfRdtyO9B6QIVzFixjv3d7VNh5I5XnXsojjMsc=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com https://www.gstatic.com; connect-src 'self' https://*.googleapis.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://www.google.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://appleid.apple.com https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MCF Calendar</title>
@@ -1183,12 +1183,12 @@ const WS_LIST=[
   ['dt','MCF dt','/mcf/dt/','linear-gradient(145deg,#ff6b6b,#b3121e)','<path d="M4 20L20 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 20V8l12 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'],
   ['carpesano','MCF Carpesano','/mcf/carpesano/','linear-gradient(145deg,#4b4b55,#18181b)','<path d="M8 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 7h4M4 12h4M4 17h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M11 9h5M11 13h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
   ['games','MCF Games','/mcf/games/','linear-gradient(145deg,#ff5c63,#b36bff)','<path d="M7 9h10a4 4 0 0 1 3.9 4.9l-.6 2.6a2.3 2.3 0 0 1-3.9 1L14.6 15H9.4l-1.8 2.5a2.3 2.3 0 0 1-3.9-1l-.6-2.6A4 4 0 0 1 7 9z" fill="currentColor"/>'],
-  ['eng','English U3','https://claude.ai/artifact/XeH7Zu7CiYcgSELTtn6sLr','linear-gradient(145deg,#2fa39a,#0f5f5a)','<path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8h5M9 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
+  ['eng','English U3','/2batx/english/','linear-gradient(145deg,#2fa39a,#0f5f5a)','<path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8h5M9 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
   ['home','Inicio','/mcf/','linear-gradient(145deg,#ffffff,#9a9a9a)','<g transform="rotate(45 12 12)"><path fill="#000" d="'+WS_PL+'"/></g>']];
 function wsRender(){const p=$('#mcfWs');const n=CUR?esc(myName()):'';
   p.innerHTML=`<div class="wsh"><span class="pl"><svg viewBox="0 0 24 24"><g transform="rotate(45 12 12)"><path fill="currentColor" d="${WS_PL}"/></g></svg></span><span>MCF Workspace<small>${n?'Una cuenta para todo, '+n:'Una cuenta para todas tus apps'}</small></span></div>
   <div class="wsg">${WS_LIST.map(([id,name,url,g,ico])=>{const ic=`<span class="wsi" style="--g:${g}"><svg viewBox="0 0 24 24">${ico}</svg></span>`;
-    return url?`<a class="wsa" href="${/^https?:/.test(url)?url:WS_B+url}" ${/^https?:/.test(url)?'target="_blank" rel="noopener"':''}>${ic}<span>${name}</span></a>`:`<div class="wsa here">${ic}<span>${name}</span><span class="wst">AQUÍ</span></div>`}).join('')}</div>
+    return url?`<a class="wsa" href="${WS_B+url}">${ic}<span>${name}</span></a>`:`<div class="wsa here">${ic}<span>${name}</span><span class="wst">AQUÍ</span></div>`}).join('')}</div>
   <div class="wsf"><span>${n?'Conectado como <b style="color:var(--ink)">'+n+'</b>':'Entra para usarlas todas'}</span><a href="${WS_B}/mcf/">Ver todo</a></div>`}
 function wsToggle(o){const p=$('#mcfWs');o=o==null?p.hidden:o;if(o)wsRender();p.hidden=!o;document.querySelectorAll('[data-ws]').forEach(b=>b.setAttribute('aria-expanded',String(o)))}
 document.addEventListener('click',e=>{if(e.target.closest('[data-ws]')){e.stopPropagation();wsToggle();return}const p=$('#mcfWs');if(p&&!p.hidden&&!e.target.closest('#mcfWs'))wsToggle(false)});
@@ -1284,7 +1284,7 @@ function vHoy(){
   <section class="panel" style="margin-bottom:18px">
     <h2>Repaso · English Unit 3<span class="count">examen 15 de diciembre</span></h2>
     <p class="hint" style="margin-top:0">Teoría de modal verbs y 394 ejercicios de vocabulary y grammar con los mismos formatos del libro.</p>
-    <a class="btn primary" href="https://claude.ai/artifact/XeH7Zu7CiYcgSELTtn6sLr" target="_blank" rel="noopener" style="text-decoration:none;color:var(--on-pen)">Abrir la práctica</a>
+    <a class="btn primary" href="english/" style="text-decoration:none;color:var(--on-pen)">Abrir la práctica</a>
   </section>
   <section class="panel" style="margin-bottom:18px">
     <h2>Las próximas dos semanas</h2>
