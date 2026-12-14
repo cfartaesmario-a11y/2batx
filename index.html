@@ -1281,6 +1281,11 @@ function vHoy(){
     <div class="hero-r"><div class="clock num" id="clock">${pad(n.getHours())}:${pad(n.getMinutes())}<small>${pad(n.getSeconds())}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-new="block">${I.plus}Bloque de estudio</button><button class="btn" data-new="exam">${I.plus}Examen</button><button class="btn primary" data-new="task">${I.plus}Deber</button></div></div>
   </div>
   ${reqHTML()}
+  ${IS_ADMIN?`<section class="panel" style="margin-bottom:18px">
+    <h2>Repaso · English Unit 3<span class="count">solo lo ves tú</span></h2>
+    <p class="hint" style="margin-top:0">Teoría de modal verbs y 394 ejercicios de vocabulary y grammar con los mismos formatos del libro.</p>
+    <a class="btn primary" href="https://claude.ai/artifact/XeH7Zu7CiYcgSELTtn6sLr" target="_blank" rel="noopener" style="text-decoration:none;color:var(--on-pen)">Abrir la práctica</a>
+  </section>`:''}
   <section class="panel" style="margin-bottom:18px">
     <h2>Las próximas dos semanas</h2>
     <div class="strip">${stripHTML()}</div>
