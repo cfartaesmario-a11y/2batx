@@ -13,7 +13,7 @@ try{var pl=localStorage.getItem("2batx.palette");if(pl){document.documentElement
 <meta name="apple-mobile-web-app-title" content="MCF Calendar">
 <meta name="application-name" content="MCF Calendar">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net 'sha256-npw/HSVmU8f4wZfxqI/fzDGQLKipBWI4CjFn4AfE4AY=' 'sha256-I4AGwQN3ivzNB19WNu8DnvImm9+JkC+ZtJ3xJVVfYpk=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com https://www.gstatic.com; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://*.googleapis.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://www.google.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://appleid.apple.com https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net 'sha256-npw/HSVmU8f4wZfxqI/fzDGQLKipBWI4CjFn4AfE4AY=' 'sha256-Z1jKmi9Yoc0fcr77nbZDtrcgPwk2rLkEMRAnbNMAPeQ=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com https://www.gstatic.com; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://*.googleapis.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://www.google.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://appleid.apple.com https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MCF Calendar</title>
@@ -885,7 +885,7 @@ body.support .mtop{top:48px}
 <div id="modalRoot"></div>
 <div id="toastRoot"></div>
 
-<script src="cerebro.js?v=5"></script>
+<script src="cerebro.js?v=6"></script>
 <script>
 /* ---------- Utilidades ---------- */
 const $=s=>document.querySelector(s);
@@ -1329,7 +1329,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'){const w=e.target.clo
 
 /* ---------- Plan del día (lo calcula cerebro.js) ---------- */
 function iaCfg(){const x=S.ia&&typeof S.ia==='object'?S.ia:{},l=v=>(Array.isArray(v)?v:[]).map(String).slice(0,60),tm=v=>TIME.test(String(v||''))?v:'';
-  return {focus:l(x.focus),daily:l(x.daily),off:l(x.off).filter(d=>DATE.test(d)),arrive:tm(x.arrive),bed:tm(x.bed),notes:String(x.notes||'').slice(0,300),mode:x.mode&&typeof x.mode==='object'?x.mode:null,skip:x.skip&&Array.isArray(x.skip.keys)?x.skip:null,hide:(Array.isArray(x.hide)?x.hide:[]).map(String).filter(v=>/^ia-\d{8}-[A-Za-z0-9_-]{1,90}$/.test(v)&&v.slice(3,11)>=todayS().replace(/-/g,'')).slice(-200),busy:(Array.isArray(x.busy)?x.busy:[]).filter(b=>b&&DATE.test(b.date)&&b.date>=todayS()&&TIME.test(b.start)&&TIME.test(b.end)).map(b=>({date:b.date,start:b.start,end:b.end,title:String(b.title||'Ocupado').slice(0,40)})).slice(0,20)}}
+  return {focus:l(x.focus),daily:l(x.daily),off:l(x.off).filter(d=>DATE.test(d)),away:l(x.away).filter(d=>DATE.test(d)&&d>=todayS()),arrive:tm(x.arrive),bed:tm(x.bed),notes:String(x.notes||'').slice(0,300),mode:x.mode&&typeof x.mode==='object'?x.mode:null,skip:x.skip&&Array.isArray(x.skip.keys)?x.skip:null,hide:(Array.isArray(x.hide)?x.hide:[]).map(String).filter(v=>/^ia-\d{8}-[A-Za-z0-9_-]{1,90}$/.test(v)&&v.slice(3,11)>=todayS().replace(/-/g,'')).slice(-200),busy:(Array.isArray(x.busy)?x.busy:[]).filter(b=>b&&DATE.test(b.date)&&b.date>=todayS()&&TIME.test(b.start)&&TIME.test(b.end)).map(b=>({date:b.date,start:b.start,end:b.end,title:String(b.title||'Ocupado').slice(0,40)})).slice(0,20)}}
 const brainState=()=>({...S,ia:iaCfg()});
 let PLAN=null,AUTO=[];
 /* Bloques que calcula el plan: se ven en el planificador y se rehacen solos. Al moverlos o editarlos pasan a ser tuyos. */
@@ -1862,7 +1862,7 @@ async function iaLoad(id){
 async function iaAsk(q){
   if(IA.busy||!IA.engine||!q)return;
   const direct=Cerebro.answer(q,brainState(),new Date());
-  if(direct){if(direct.ops&&direct.ops.length){checkpoint();const r=Cerebro.apply(brainState(),direct.ops,uid);S.blocks=r.blocks;S.ia={...iaCfg(),hide:r.hide};save();toast('Planificador actualizado',undoLast)}
+  if(direct){if(direct.ops&&direct.ops.length){checkpoint();const r=Cerebro.apply(brainState(),direct.ops,uid);S.blocks=r.blocks;S.ia={...iaCfg(),hide:r.hide,away:r.away};save();toast('Planificador actualizado',undoLast)}
     IA.msgs.push({role:'user',content:q},{role:'assistant',content:direct.text,actions:direct.actions});render();const t=document.getElementById('iaText');if(t)t.focus();return}
   IA.busy=true;
   IA.msgs.push({role:'user',content:q});const a={role:'assistant',content:'…'};IA.msgs.push(a);render();
