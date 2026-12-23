@@ -13,7 +13,7 @@ try{var pl=localStorage.getItem("2batx.palette");if(pl){document.documentElement
 <meta name="apple-mobile-web-app-title" content="MCF Calendar">
 <meta name="application-name" content="MCF Calendar">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net 'sha256-npw/HSVmU8f4wZfxqI/fzDGQLKipBWI4CjFn4AfE4AY=' 'sha256-cWuqQhql9RjbeppqL72BIvFxTTcFlfs8yyCDLJ+nYd8=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com https://www.gstatic.com; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://*.googleapis.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://www.google.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://appleid.apple.com https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net 'sha256-npw/HSVmU8f4wZfxqI/fzDGQLKipBWI4CjFn4AfE4AY=' 'sha256-I4AGwQN3ivzNB19WNu8DnvImm9+JkC+ZtJ3xJVVfYpk=' https://www.gstatic.com https://apis.google.com https://www.google.com https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com https://www.gstatic.com; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://*.googleapis.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://www.google.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://appleid.apple.com https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MCF Calendar</title>
@@ -215,6 +215,10 @@ h2 .count{font-family:var(--body);font-size:12.5px;color:var(--ink-3);font-weigh
   background:color-mix(in srgb,var(--c) 26%,var(--sheet));border:1px solid color-mix(in srgb,var(--c) 55%,var(--line));border-left:4px solid var(--c);color:var(--ink);z-index:2}
 .blk:hover{box-shadow:var(--shadow)}
 .blk.dragging{opacity:.9;box-shadow:0 12px 30px -8px rgba(0,0,0,.35);z-index:10;cursor:grabbing}
+.blk.mini{padding:2px 6px}.blk.mini .bt{gap:5px;justify-content:flex-start;line-height:16px}.blk .bn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.blk.done .bn{text-decoration:line-through}
+.planner:not(.dayview) .blk.mini:not(.dragging) .num{display:none}.blk:not(.mini) .bw{overflow:hidden;text-overflow:ellipsis}
+.blk.tiny{padding:0 6px;font-size:11px}.blk.tiny .bt{font-size:10.5px;line-height:1.1}.blk.tiny .chk{display:none}
+.blk.auto{border-style:dashed;border-left-style:solid;background:color-mix(in srgb,var(--c) 14%,var(--sheet))}
 .blk.done{opacity:.6}
 .blk.done .bw{text-decoration:line-through}
 .blk .bt{font-weight:700;font-size:11.5px;color:var(--ink-2);display:flex;justify-content:space-between;gap:4px;align-items:center}
@@ -881,7 +885,7 @@ body.support .mtop{top:48px}
 <div id="modalRoot"></div>
 <div id="toastRoot"></div>
 
-<script src="cerebro.js?v=4"></script>
+<script src="cerebro.js?v=5"></script>
 <script>
 /* ---------- Utilidades ---------- */
 const $=s=>document.querySelector(s);
@@ -964,7 +968,7 @@ function sanitizeItem(k,o){if(!o||typeof o!=='object')return null;const x={...o}
   ['alumnos','corregidos','prio','day','min'].forEach(f=>{if(f in x&&x[f]!=null)x[f]=isNaN(+x[f])?null:+x[f]});
   if('days' in x)x.days=(Array.isArray(x.days)?x.days:[]).map(String).filter(d=>/^[0-6]$/.test(d));
   if('topics' in x)x.topics=(Array.isArray(x.topics)?x.topics:[]).slice(0,200).map(t=>({t:cleanStr(t&&t.t,200)||'',done:!!(t&&t.done)}));
-  if('examId' in x)x.examId=cleanRef(x.examId);if('shareId' in x)x.shareId=cleanRef(x.shareId);
+  if('examId' in x)x.examId=cleanRef(x.examId);if('shareId' in x)x.shareId=cleanRef(x.shareId);if('key' in x)x.key=cleanRef(x.key);if('kdate' in x)x.kdate=cleanDate(x.kdate);
   if(k==='tasks'&&!x.due)x.due=todayS();if(k==='blocks'&&!x.date)x.date=todayS();
   if((k==='classes'||k==='routines')&&(!x.start||!x.end))return null;if(k==='subjects')x.color=cleanColor(x.color);
   return x}
@@ -1143,7 +1147,7 @@ async function onLogin(user){
 async function logout(){
   if(SUPPORT){supportExit();return}
   if(!confirm('¿Cerrar sesión en este dispositivo?'))return;
-  clearTimeout(saveT);await pushRemote();if(unsubSnap)unsubSnap();unsubSnap=null;remoteRef=null;CUR=null;
+  clearTimeout(saveT);await pushRemote();if(unsubSnap)unsubSnap();unsubSnap=null;remoteRef=null;CUR=null;IA.draft='';IA.msgs=[];
   if(MSG_OFF)MSG_OFF();MSG_OFF=null;IS_ADMIN=false;$('#maint').hidden=true;if(kickOff)kickOff();kickOff=null;$('#onb').hidden=true;ONB=null;showBoot();await firebase.auth().signOut();
 }
 function startAuth(){
@@ -1293,7 +1297,9 @@ function render(){
   applyTheme();renderNav();
   const m=$('#main');
   const fn={hoy:vHoy,mes:vMes,plan:vPlan,horario:vHorario,ajustes:vAjustes,ia:vIA,curso:vCurso}[UI.view];
+  const ti=document.activeElement&&document.activeElement.id==='iaText'?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null;
   m.innerHTML=anuncioHTML()+fn();
+  if(UI.view==='ia'){const c=$('#iaChat');if(c&&lastView!=='ia'&&c.lastElementChild)c.lastElementChild.scrollIntoView({block:'nearest'});const x=ti&&$('#iaText');if(x){x.focus();x.setSelectionRange(ti[0],ti[1])}}
   if(UI.view==='plan')bindPlanner();
   lastView=UI.view;
   if(UI.view==='horario')bindHorario();
@@ -1323,13 +1329,22 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'){const w=e.target.clo
 
 /* ---------- Plan del día (lo calcula cerebro.js) ---------- */
 function iaCfg(){const x=S.ia&&typeof S.ia==='object'?S.ia:{},l=v=>(Array.isArray(v)?v:[]).map(String).slice(0,60),tm=v=>TIME.test(String(v||''))?v:'';
-  return {focus:l(x.focus),daily:l(x.daily),off:l(x.off).filter(d=>DATE.test(d)),arrive:tm(x.arrive),bed:tm(x.bed),notes:String(x.notes||'').slice(0,300),mode:x.mode&&typeof x.mode==='object'?x.mode:null,skip:x.skip&&Array.isArray(x.skip.keys)?x.skip:null,busy:(Array.isArray(x.busy)?x.busy:[]).filter(b=>b&&DATE.test(b.date)&&b.date>=todayS()&&TIME.test(b.start)&&TIME.test(b.end)).map(b=>({date:b.date,start:b.start,end:b.end,title:String(b.title||'Ocupado').slice(0,40)})).slice(0,20)}}
+  return {focus:l(x.focus),daily:l(x.daily),off:l(x.off).filter(d=>DATE.test(d)),arrive:tm(x.arrive),bed:tm(x.bed),notes:String(x.notes||'').slice(0,300),mode:x.mode&&typeof x.mode==='object'?x.mode:null,skip:x.skip&&Array.isArray(x.skip.keys)?x.skip:null,hide:(Array.isArray(x.hide)?x.hide:[]).map(String).filter(v=>/^ia-\d{8}-[A-Za-z0-9_-]{1,90}$/.test(v)&&v.slice(3,11)>=todayS().replace(/-/g,'')).slice(-200),busy:(Array.isArray(x.busy)?x.busy:[]).filter(b=>b&&DATE.test(b.date)&&b.date>=todayS()&&TIME.test(b.start)&&TIME.test(b.end)).map(b=>({date:b.date,start:b.start,end:b.end,title:String(b.title||'Ocupado').slice(0,40)})).slice(0,20)}}
 const brainState=()=>({...S,ia:iaCfg()});
-let PLAN=null;
+let PLAN=null,AUTO=[];
+/* Bloques que calcula el plan: se ven en el planificador y se rehacen solos. Al moverlos o editarlos pasan a ser tuyos. */
+function autoBlocks(){if(MODE()!=='estudiante')return AUTO=[];PLAN=Cerebro.build(brainState(),new Date());
+  return AUTO=PLAN.auto.map(o=>({id:o.id,date:o.date,start:o.start,end:o.end,subj:o.subj,what:o.title+(o.parts?` (${o.part}/${o.parts})`:''),done:false,auto:o,...(o.exam?{examId:o.exam}:{})}))}
+function pinAuto(b){const n=Cerebro.pinOf(b.auto,uid());S.blocks.push(n);return n}
+function hideAuto(l){S.ia={...iaCfg(),hide:[...iaCfg().hide,...l.map(b=>b.id)]}}
+function planDone(o){S.blocks.push({id:o.id,date:PLAN.today,start:o.start,end:o.end,subj:o.subj,what:o.title,done:true,...(o.exam?{examId:o.exam}:{})});if(o.task&&!o.multi)taskDone(o.task,true)}
+function taskDone(id,on){const t=S.tasks.find(x=>x.id===id);if(t){t.done=on;t.doneAt=on?Date.now():null}}
+/* Un bloque fijado de una entrega de una sola sesión marca también la entrega */
+function blockDone(b,on){b.done=on;if(b.key&&b.key.startsWith('ta-')&&!b.multi)taskDone(b.key.slice(3),on)}
 function planHTML(){
   if(MODE()!=='estudiante')return'';
   const p=PLAN=Cerebro.build(brainState(),new Date()),modes=[['','Normal'],['cansado','Cansado'],['poco','Poco tiempo'],['libre','Día libre']];
-  const row=o=>`<div class="prow${o.now?' isnow':''}" style="--c:${subj(o.subj).color}"><time class="num">${o.start}<small>${o.min} min</small></time><div><b>${esc(o.title)}${o.parts?` <small>${o.part}/${o.parts}</small>`:''}</b><span>${esc(o.why)}</span><p>${esc(o.how)}</p></div><div class="pbtn"><button type="button" class="btn sm" data-pdone="${esc(o.id)}">Hecho</button><button type="button" class="linkbtn" data-pskip="${esc(o.key)}">No puedo</button></div></div>`;
+  const row=o=>`<div class="prow${o.now?' isnow':''}" style="--c:${subj(o.subj).color}"><time class="num">${o.start}<small>${o.min} min</small></time><div><b>${esc(o.title)}${o.parts?` <small>${o.part}/${o.parts}</small>`:''}</b><span>${esc(o.why)}</span><p>${esc(o.how)}</p></div><div class="pbtn"><button type="button" class="btn sm" data-pdone="${esc(o.id)}">Hecho</button>${o.own?`<button type="button" class="linkbtn" data-editblock="${esc(o.id)}">Cambiar</button>`:`<button type="button" class="linkbtn" data-pskip="${esc(o.key)}">No puedo</button>`}</div></div>`;
   return `<section class="panel plan" style="margin-bottom:18px"><div class="phead"><div><h2>${esc(p.head)}</h2><p>${esc(p.sub)}</p></div><button type="button" class="btn sm" data-pcfg>Ajustar</button></div>
     ${p.items.map(row).join('')}
     ${p.done.map(b=>`<div class="prow did"><time>✓</time><div><b>${esc(b.what)}</b></div><div class="pbtn"><button type="button" class="linkbtn" data-pundo="${esc(b.id)}">Deshacer</button></div></div>`).join('')}
@@ -1357,10 +1372,10 @@ document.addEventListener('click',e=>{
   else if(d.pmode!==undefined)setIa({mode:d.pmode?{date:todayS(),m:d.pmode}:null});
   else if(d.pskip){const g=iaCfg().skip,keys=g&&g.date===todayS()?g.keys:[];setIa({skip:{date:todayS(),keys:[...keys,d.pskip]}});toast('Vale, lo recoloco')}
   else if(d.pdone){const o=PLAN&&PLAN.items.find(x=>x.id===d.pdone);if(!o)return;
-    S.blocks.push({id:o.id,date:PLAN.today,start:o.start,end:o.end,subj:o.subj,what:o.title,done:true,...(o.exam?{examId:o.exam}:{})});
-    if(o.task&&!o.multi){const t=S.tasks.find(x=>x.id===o.task);if(t){t.done=true;t.doneAt=Date.now()}}
+    if(o.own){const x=S.blocks.find(k=>k.id===o.id);if(x)blockDone(x,true)}else planDone(o);
     save();render()}
-  else if(d.pundo){S.blocks=S.blocks.filter(x=>x.id!==d.pundo);const t=S.tasks.find(x=>d.pundo.endsWith('-ta-'+x.id));if(t){t.done=false;t.doneAt=null}save();render()}
+  else if(d.pundo){const own=S.blocks.find(x=>x.id===d.pundo&&!d.pundo.startsWith('ia-'));if(own){blockDone(own,false);save();render();return}
+    S.blocks=S.blocks.filter(x=>x.id!==d.pundo);const t=S.tasks.find(x=>d.pundo.endsWith('-ta-'+x.id));if(t){t.done=false;t.doneAt=null}save();render()}
 });
 
 function vHoy(){
@@ -1465,10 +1480,11 @@ function examProgress(e){
 /* ---------- Planificador ---------- */
 let PX=1.15,PLAN_PX=1.15,PLAN_ST=16*60,PLAN_EN=20*60,planFit=false; // px por minuto y rango visible
 function vPlan(){
+  const BL=[...S.blocks,...autoBlocks()],offD=iaCfg().off,school=d=>MODE()!=='estudiante'||Cerebro.dayInfo(ds(d),offD).type==='clase';
   const mon=mondayOf(pd(UI.weekRef)),days=[...Array(7)].map((_,i)=>addDays(mon,i));const MOB=innerWidth<=700;const shown=MOB?[pd(UI.weekRef)]:days;
   // Rango automático: de lo primero que hay ese día (o semana) a lo último
-  const shownS=new Set(shown.map(ds)),shownW=new Set(shown.map(d=>d.getDay()));
-  const tms=[];S.blocks.forEach(b=>{if(b.start&&shownS.has(b.date)){tms.push(toMin(b.start),toMin(b.end))}});
+  const shownS=new Set(shown.map(ds)),shownW=new Set(shown.filter(school).map(d=>d.getDay()));
+  const tms=[];BL.forEach(b=>{if(b.start&&shownS.has(b.date)){tms.push(toMin(b.start),toMin(b.end))}});
   shown.forEach(d=>routineSegs(ds(d)).forEach(g=>{if(!g.night)tms.push(g.a,g.b)}));
   S.classes.forEach(c=>{if(shownW.has(c.day)){tms.push(toMin(c.start),toMin(c.end))}});
   S.tasks.forEach(x=>{if(x.time&&x.time!=='23:59'&&shownS.has(x.due)){const m=toMin(x.time);tms.push(m,m+30)}});
@@ -1477,11 +1493,11 @@ function vPlan(){
   PLAN_ST=st;PLAN_EN=en;PX=PLAN_PX;const H=(en-st)*PX;
   const t=todayS(),sun=days[6];
   const title=mon.getMonth()===sun.getMonth()?`${mon.getDate()}–${sun.getDate()} de ${MON[mon.getMonth()]}`:`${mon.getDate()} ${MON[mon.getMonth()].slice(0,3)} – ${sun.getDate()} ${MON[sun.getMonth()].slice(0,3)}`;
-  const weekMin=S.blocks.filter(b=>{const d=pd(b.date);return d>=mon&&d<=sun&&b.done}).reduce((a,b)=>a+blockMin(b),0);
-  const planned=S.blocks.filter(b=>{const d=pd(b.date);return d>=mon&&d<=sun}).reduce((a,b)=>a+blockMin(b),0);
+  const weekMin=BL.filter(b=>{const d=pd(b.date);return d>=mon&&d<=sun&&b.done}).reduce((a,b)=>a+blockMin(b),0);
+  const planned=BL.filter(b=>{const d=pd(b.date);return d>=mon&&d<=sun}).reduce((a,b)=>a+blockMin(b),0);
   let head='<div class="ph"></div>';
   for(const d of shown){const s=ds(d);
-    const ex=S.exams.filter(e=>e.date===s),du=S.tasks.filter(x=>x.due===s&&!x.done&&(!x.time||x.time==='23:59')),un=S.blocks.filter(b=>b.date===s&&!b.start);
+    const ex=S.exams.filter(e=>e.date===s),du=S.tasks.filter(x=>x.due===s&&!x.done&&(!x.time||x.time==='23:59')),un=BL.filter(b=>b.date===s&&!b.start);
     head+=`<div class="ph ${s===t?'today':''}" data-day="${s}"><div class="d"><span>${WDS[d.getDay()]}</span><b class="num">${d.getDate()}</b></div>
       ${ex.map(e=>`<button class="chip exam" draggable="true" data-drag="exam:${e.id}" data-ctx="exam:${e.id}" data-editexam="${e.id}" title="${esc(e.title)}"><span>${esc(e.title)}</span></button>`).join('')}
       ${du.map(x=>`<button class="chip due" draggable="true" data-drag="task:${x.id}" data-ctx="task:${x.id}" data-edittask="${x.id}" title="Entrega ${x.time||''}: ${esc(x.title)}"><span>${x.time||''} ${esc(x.title)}</span></button>`).join('')}
@@ -1495,22 +1511,22 @@ function vPlan(){
     let inner='';
     const dues=S.tasks.filter(x=>x.due===s&&x.time&&x.time!=='23:59');const placed=new Set();
     const dueHTML=x=>`<button type="button" class="dueitem ${x.done?'done':''}" draggable="true" data-drag="task:${x.id}" data-ctx="task:${x.id}" data-edittask="${x.id}" title="Entrega ${x.time}: ${esc(x.title)}"><b class="num">${x.time}</b><span>${esc(x.title)}</span></button>`;
-    for(const c of S.classes.filter(c=>c.day===wd)){const a=Math.max(toMin(c.start),st),b=Math.min(toMin(c.end),en);if(b<=a)continue;
+    for(const c of school(d)?S.classes.filter(c=>c.day===wd):[]){const a=Math.max(toMin(c.start),st),b=Math.min(toMin(c.end),en);if(b<=a)continue;
       const inC=dues.filter(x=>{const m=toMin(x.time);return m>=toMin(c.start)&&m<toMin(c.end)});inC.forEach(x=>placed.add(x.id));
       inner+=`<div class="cls ${inC.length?'has':''}" style="--c:${subj(c.subj).color};top:${(a-st)*PX}px;height:${(b-a)*PX}px"><div class="cn">${esc(subj(c.subj).name)}<small class="num">${c.start}</small></div>${inC.map(dueHTML).join('')}</div>`}
     dues.filter(x=>!placed.has(x.id)).forEach(x=>{const m=toMin(x.time);if(m<st||m>=en)return;placed.add(x.id);inner+=`<div class="duepin" style="top:${(m-st)*PX}px">${dueHTML(x)}</div>`});
-    const bl=S.blocks.filter(b=>b.date===s&&b.start).sort((a,b)=>toMin(a.start)-toMin(b.start));
+    const bl=BL.filter(b=>b.date===s&&b.start).sort((a,b)=>toMin(a.start)-toMin(b.start));
     // carriles para solapes
     const lanes=[];const pos={};let cluster=[],cEnd=-1;
     const flush=()=>{const n=Math.max(1,...cluster.map(x=>pos[x.id].lane+1));cluster.forEach(x=>pos[x.id].n=n);cluster=[]};
     for(const b of bl){const a=toMin(b.start),e=toMin(b.end);if(a>=cEnd&&cluster.length){flush();lanes.length=0}
       let l=lanes.findIndex(x=>x<=a);if(l<0){l=lanes.length;lanes.push(e)}else lanes[l]=e;pos[b.id]={lane:l};cluster.push(b);cEnd=Math.max(cEnd,e)}
     if(cluster.length)flush();
-    for(const b of bl){const a=toMin(b.start),e=toMin(b.end);const top=(Math.max(a,st)-st)*PX,h=Math.max(22,(Math.min(e,en)-Math.max(a,st))*PX-2);if(e<=st||a>=en)continue;
+    for(const b of bl){const a=toMin(b.start),e=toMin(b.end);const top=(Math.max(a,st)-st)*PX,nx=bl.find(x=>toMin(x.start)>=e),room=nx?(toMin(nx.start)-Math.max(a,st))*PX-1:22,h=Math.max(Math.min(22,room),(Math.min(e,en)-Math.max(a,st))*PX-2);if(e<=st||a>=en)continue;
       const p=pos[b.id],w=100/p.n;
-      inner+=`<div class="blk ${b.done?'done':''}" data-ctx="block:${b.id}" data-blk="${b.id}" style="--c:${subj(b.subj).color};top:${top}px;height:${h}px;left:calc(${p.lane*w}% + 3px);width:calc(${w}% - 6px)">
-        <div class="bt"><span class="num">${b.start}–${b.end}</span><input type="checkbox" class="chk" data-toggleblock="${b.id}" ${b.done?'checked':''} aria-label="Hecho"></div>
-        ${h>34?`<div class="bw">${esc(b.what||subj(b.subj).name)}</div>`:''}${h>58?`<div style="margin-top:3px">${tag(b.subj)}</div>`:''}<div class="rs" data-rs="${b.id}"></div></div>`}
+      inner+=`<div class="blk ${b.done?'done':''}${b.auto?' auto':''}${h<=50?' mini':''}${h<18?' tiny':''}" ${b.auto?'title="${esc(b.what)} · ${b.start}–${b.end}. Puesto por MCF IA"':`data-ctx="block:${b.id}"`} data-blk="${b.id}" style="--c:${subj(b.subj).color};top:${top}px;height:${h}px;left:calc(${p.lane*w}% + 3px);width:calc(${w}% - 6px)">
+        <div class="bt"><span class="num">${h<=50?b.start:b.start+'–'+b.end}</span>${h<=50?`<b class="bn">${esc(b.what||subj(b.subj).name)}</b>`:''}<input type="checkbox" class="chk" data-toggleblock="${b.id}" ${b.done?'checked':''} aria-label="Hecho"></div>
+        ${h>50?`<div class="bw">${esc(b.what||subj(b.subj).name)}</div>`:''}${h>58?`<div style="margin-top:3px">${tag(b.subj)}</div>`:''}<div class="rs" data-rs="${b.id}"></div></div>`}
     for(const g of routineSegs(s)){const a=Math.max(g.a,st),b2=Math.min(g.b,en);if(b2<=a)continue;inner+=`<div class="rut" data-rut="${g.r.id}" data-ctx="routine:${g.r.id}" style="--c:${g.r.color};top:${(a-st)*PX}px;height:${Math.max(18,(b2-a)*PX-2)}px" title="${esc(rutLabel(g.r))} ${g.r.start}–${g.r.end}"><b>${esc(rutLabel(g.r))}</b>${(b2-a)*PX>30?`<small class="num">${g.r.start}–${g.r.end}</small>`:''}</div>`}
     if(s===t&&nowM>=st&&nowM<=en)inner+=`<div class="now" style="top:${(nowM-st)*PX}px"></div>`;
     cols+=`<div class="col ${wd===0||wd===6?'wknd':''}" data-col="${s}" style="height:${H}px;--hour:${60*PX}px;--half:${30*PX}px">${inner}</div>`;
@@ -1518,9 +1534,9 @@ function vPlan(){
   return `<div class="topbar"><h1>${cap(title)}<span class="sub">${Math.floor(planned/60)} h ${planned%60} min planificadas, ${Math.floor(weekMin/60)} h ${weekMin%60} min hechas esta semana.</span></h1>
    <div class="wk-nav"><button class="iconbtn" data-wk="-7" aria-label="Semana anterior">${I.left}</button><button class="btn sm" data-wk="0">Hoy</button><button class="iconbtn" data-wk="7" aria-label="Semana siguiente">${I.right}</button>
    <button class="btn sm" data-routines>🔁 Rutinas</button><button class="btn sm" data-copyweek>${I.copy}Copiar semana anterior</button><button class="btn sm primary" data-new="block">${I.plus}Bloque</button></div></div>
-   ${MOB?`<div class="dpick">${days.map(d=>{const s=ds(d);const nEx=S.exams.some(e=>e.date===s),nB=S.blocks.some(b=>b.date===s);return `<button type="button" class="${s===UI.weekRef?'on':''} ${s===t?'today':''}" data-pday="${s}"><span>${WDS[d.getDay()]}</span><b class="num">${d.getDate()}</b><i>${nEx?'<u class="x"></u>':''}${nB?'<u></u>':''}</i></button>`}).join('')}</div>`:''}
+   ${MOB?`<div class="dpick">${days.map(d=>{const s=ds(d);const nEx=S.exams.some(e=>e.date===s),nB=BL.some(b=>b.date===s);return `<button type="button" class="${s===UI.weekRef?'on':''} ${s===t?'today':''}" data-pday="${s}"><span>${WDS[d.getDay()]}</span><b class="num">${d.getDate()}</b><i>${nEx?'<u class="x"></u>':''}${nB?'<u></u>':''}</i></button>`}).join('')}</div>`:''}
    <div class="planner-wrap"><div class="planner ${MOB?'dayview':''}" ${MOB?'style="grid-template-columns:46px minmax(0,1fr);min-width:0"':''}>${head}${gut}${cols}</div></div>
-   <p class="hint">Las horas se ajustan solas: empieza con lo primero que tienes y acaba con lo último. Las clases salen rayadas y, dentro, los deberes que entregas a esa hora. Haz clic en un hueco para crear un bloque; para ponerlo fuera de estas horas, cambia la hora al editarlo.</p>`;
+   <p class="hint">${AUTO.length?'Los bloques con borde discontinuo los pone MCF IA y se recolocan solos. Si mueves o editas uno, se queda donde lo pongas. ':''}Las horas se ajustan solas: empieza con lo primero que tienes y acaba con lo último. Las clases salen rayadas y, dentro, los deberes que entregas a esa hora. Haz clic en un hueco para crear un bloque; para ponerlo fuera de estas horas, cambia la hora al editarlo.</p>`;
 }
 document.addEventListener('click',e=>{
   const pdy=e.target.closest('[data-pday]');if(pdy){UI.weekRef=pdy.dataset.pday;render();return}
@@ -1533,7 +1549,7 @@ function copyPrevWeek(){
   for(const b of S.blocks.filter(b=>b.start&&pd(b.date)>=prevMon&&pd(b.date)<mon)){
     const nd=ds(addDays(pd(b.date),7));
     if(S.blocks.some(x=>x.date===nd&&x.start===b.start&&x.subj===b.subj))continue;
-    S.blocks.push({...b,id:uid(),date:nd,done:false,examId:undefined});n++}
+    S.blocks.push({...b,id:uid(),date:nd,done:false,examId:undefined,key:undefined,kdate:undefined});n++}
   if(!n){toast('La semana anterior no tiene bloques con hora para copiar');return}
   save();render();toast(`${n} bloques copiados de la semana anterior`);
 }
@@ -1552,7 +1568,7 @@ function bindPlanner(){
   document.querySelectorAll('.blk').forEach(el=>{
     el.addEventListener('pointerdown',e=>{
       if(e.target.closest('input')||e.button!==0)return;
-      const id=el.dataset.blk,b=S.blocks.find(x=>x.id===id);if(!b)return;
+      const id=el.dataset.blk;let b=S.blocks.find(x=>x.id===id)||AUTO.find(x=>x.id===id);if(!b)return;
       const resize=!!e.target.closest('.rs');
       const r=el.getBoundingClientRect();const grabY=e.clientY-r.top;const sx=e.clientX,sy=e.clientY;
       const dur=toMin(b.end)-toMin(b.start);let moved=false,target={date:b.date,start:toMin(b.start),end:toMin(b.end)};
@@ -1569,7 +1585,7 @@ function bindPlanner(){
         target={date:col.dataset.col,start:m,end:m+dur};el.style.top=((m-st)*PX)+'px';el.querySelector('.num').textContent=fromMin(m)+'–'+fromMin(m+dur);
       };
       const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);
-        if(moved){checkpoint();if(target.pday){b.date=target.pday;toast('Movido al '+fmtDate(target.pday),undoLast)}else{b.date=target.date;b.start=fromMin(target.start);b.end=fromMin(target.end)}save();render()}else if(Date.now()-ctxOpenedAt>900)openBlockModal(b)};
+        if(moved){checkpoint();if(b.auto)b=pinAuto(b);if(target.pday){b.date=target.pday;toast('Movido al '+fmtDate(target.pday),undoLast)}else{b.date=target.date;b.start=fromMin(target.start);b.end=fromMin(target.end)}save();render()}else if(Date.now()-ctxOpenedAt>900)openBlockModal(b)};
       el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
     });
   });
@@ -1655,7 +1671,7 @@ document.addEventListener('click',e=>{
 let undo=null;
 document.addEventListener('change',e=>{
   const t=e.target.dataset.toggletask;if(t){const x=S.tasks.find(k=>k.id===t);x.done=e.target.checked;x.doneAt=x.done?Date.now():null;save();setTimeout(render,180);if(x.done)toast('Entregado');return}
-  const b=e.target.dataset.toggleblock;if(b){const x=S.blocks.find(k=>k.id===b);x.done=e.target.checked;save();setTimeout(render,150);return}
+  const b=e.target.dataset.toggleblock;if(b){const x=S.blocks.find(k=>k.id===b),au=!x&&AUTO.find(k=>k.id===b);if(!x&&!au)return;if(x)blockDone(x,e.target.checked);else if(PLAN&&au.date===PLAN.today)planDone(au.auto);else blockDone(pinAuto(au),true);save();setTimeout(render,150);return}
   const tp=e.target.dataset.topic;if(tp){const[id,i]=tp.split(':');const ex=S.exams.find(k=>k.id===id);ex.topics[+i].done=e.target.checked;save();render()}
 });
 document.addEventListener('click',e=>{
@@ -1792,11 +1808,11 @@ function openBlockModal(b){
     const notime=!!fd.get('notime');let s=fd.get('start'),e=fd.get('end');
     if(!notime){if(!s||!e){toast('Pon la hora de inicio y de fin');return false}if(toMin(e)<=toMin(s)){toast('La hora de fin tiene que ser después del inicio');return false}}
     const o={subj:fd.get('subj'),what:fd.get('what').trim()||'Estudiar '+subj(fd.get('subj')).name,date:fd.get('date')||todayS(),start:notime?null:s,end:notime?null:e,examId:fd.get('examId')||undefined};
-    if(n)S.blocks.push({id:uid(),done:false,...o});else Object.assign(S.blocks.find(x=>x.id===b.id)||b,o);save();render();
+    if(n)S.blocks.push({id:uid(),done:false,...o});else Object.assign(b.auto?pinAuto(b):S.blocks.find(x=>x.id===b.id)||b,o);save();render();
   },(f,close)=>{bindPick(f);
     const nt=f.elements.notime;const sync=()=>{f.elements.start.disabled=nt.checked;f.elements.end.disabled=nt.checked};nt.addEventListener('change',()=>{if(!nt.checked&&!f.elements.start.value){f.elements.start.value='16:00';f.elements.end.value='17:00'}sync()});sync();
     f.elements.start.addEventListener('change',()=>{if(f.elements.start.value&&(!f.elements.end.value||toMin(f.elements.end.value)<=toMin(f.elements.start.value)))f.elements.end.value=fromMin(Math.min(1439,toMin(f.elements.start.value)+60))});
-    const d=f.querySelector('[data-del]');d&&d.addEventListener('click',()=>{S.blocks=S.blocks.filter(x=>x.id!==b.id);save();close();render();toast('Bloque borrado',()=>{S.blocks.push(b);save();render()})})});
+    const d=f.querySelector('[data-del]');d&&d.addEventListener('click',()=>{if(b.auto){checkpoint();hideAuto([b]);save();close();render();toast('Bloque quitado',undoLast);return}S.blocks=S.blocks.filter(x=>x.id!==b.id);save();close();render();toast('Bloque borrado',()=>{S.blocks.push(b);save();render()})})});
 }
 function openClassModal(c){
   const n=!c||!c.id;c=Object.assign({day:1,start:'08:00',end:'09:00',subj:S.subjects[0]?.id,room:''},c||{});
@@ -1819,7 +1835,7 @@ function openAutoModal(e){
   <div class="mfoot"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn primary" type="submit">${I.wand}Repartir</button></div>`,fd=>{autoPlan(e.id,Math.max(1,+fd.get('n')||1),+fd.get('dur'))});
 }
 /* ---------- MCF IA: próximamente ---------- */
-const IA={engine:null,loading:false,busy:false,status:'',msgs:[],
+const IA={draft:'',engine:null,loading:false,busy:false,status:'',msgs:[],
   models:[['Qwen3.5-9B-q4f16_1-MLC','La mejor · PC · 5 GB'],['Qwen3.5-4B-q4f16_1-MLC','Media · 2,4 GB'],['Qwen3.5-2B-q4f16_1-MLC','Ligera · 1,1 GB']]};
 const iaSaved=()=>{try{return localStorage.getItem('2batx.ia')}catch(e){return null}};
 const iaText=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#+ */gm,'');
@@ -1830,7 +1846,7 @@ function vIA(){
   if(!IA.engine){const sv=iaSaved();if(sv&&!IA.loading&&!IA.tried){IA.tried=true;setTimeout(()=>iaLoad(sv),0)}
     return '<div class="iasoon"><div class="iasoonic">✦</div><h1>MCF IA</h1><span>'+(sv?'Despertando a la IA…':'La IA se ejecuta en tu equipo: gratis y privada. La primera vez descarga el modelo y lo guarda en el navegador.')+'</span><select class="field" id="iaModel" '+(IA.loading?'disabled':'')+'>'+IA.models.map(m=>'<option value="'+m[0]+'" '+(m[0]===(sv||IA.models[0][0])?'selected':'')+'>'+m[1]+'</option>').join('')+'</select><button type="button" class="btn primary" data-iaload '+(IA.loading?'disabled':'')+'>'+(sv?'Activar':'Descargar y activar')+'</button><span id="iaStatus" role="status">'+esc(IA.status)+'</span></div>'}
   const qs=['¿Qué hago hoy?','Organízame la semana','Estoy agobiado','Pregúntame para mi próximo examen'];
-  return '<div class="topbar"><h1>MCF IA<span class="sub">Conoce tu calendario, tus clases y las vacaciones. Puede equivocarse.</span></h1>'+(IA.msgs.length?'<button type="button" class="btn sm" data-iaclear>Empezar de nuevo</button>':'')+'</div><div class="iachat" id="iaChat" aria-live="polite">'+IA.msgs.map(iaMsg).join('')+'</div><div class="iaqs">'+qs.map(q=>'<button type="button" class="btn sm" data-iaq="'+q+'">'+q+'</button>').join('')+'</div><form class="qrow" id="iaForm"><input class="field" id="iaText" placeholder="Pregunta o di «el jueves tengo examen de…»" autocomplete="off">'+(IA.busy?'<button type="button" class="btn" data-iastop>Parar</button>':'<button class="btn primary">Enviar</button>')+'</form>';
+  return '<div class="topbar"><h1>MCF IA<span class="sub">Conoce tu calendario, tus clases y las vacaciones. Puede equivocarse.</span></h1>'+(IA.msgs.length?'<button type="button" class="btn sm" data-iaclear>Empezar de nuevo</button>':'')+'</div><div class="iachat" id="iaChat" aria-live="polite">'+IA.msgs.map(iaMsg).join('')+'</div><div class="iaqs">'+qs.map(q=>'<button type="button" class="btn sm" data-iaq="'+q+'">'+q+'</button>').join('')+'</div><form class="qrow" id="iaForm"><input class="field" id="iaText" placeholder="Pregunta o di «el jueves tengo examen de…»" autocomplete="off" value="'+esc(IA.draft)+'">'+(IA.busy?'<button type="button" class="btn" data-iastop>Parar</button>':'<button class="btn primary">Enviar</button>')+'</form>';
 }
 async function iaLoad(id){
   if(IA.loading||IA.engine)return;IA.loading=true;IA.tried=true;IA.status='Preparando…';render();
@@ -1846,7 +1862,8 @@ async function iaLoad(id){
 async function iaAsk(q){
   if(IA.busy||!IA.engine||!q)return;
   const direct=Cerebro.answer(q,brainState(),new Date());
-  if(direct){IA.msgs.push({role:'user',content:q},{role:'assistant',content:direct.text,actions:direct.actions});render();const t=document.getElementById('iaText');if(t)t.focus();return}
+  if(direct){if(direct.ops&&direct.ops.length){checkpoint();const r=Cerebro.apply(brainState(),direct.ops,uid);S.blocks=r.blocks;S.ia={...iaCfg(),hide:r.hide};save();toast('Planificador actualizado',undoLast)}
+    IA.msgs.push({role:'user',content:q},{role:'assistant',content:direct.text,actions:direct.actions});render();const t=document.getElementById('iaText');if(t)t.focus();return}
   IA.busy=true;
   IA.msgs.push({role:'user',content:q});const a={role:'assistant',content:'…'};IA.msgs.push(a);render();
   const paint=()=>{const el=[...document.querySelectorAll('#iaChat .iamsg')].pop();if(el){el.innerHTML=iaText(a.content);el.scrollIntoView({block:'nearest'})}};
@@ -1856,6 +1873,9 @@ async function iaAsk(q){
     const stream=await IA.engine.chat.completions.create({messages:[{role:'system',content:Cerebro.RULES+'\n\n=== DATOS ===\n'+Cerebro.context(st,now)},...hist],stream:true,temperature:0.3,max_tokens:700,extra_body:{enable_thinking:false}});
     let out='',r={text:'',actions:[]};
     for await(const ch of stream){out+=ch.choices[0]?.delta?.content||'';r=Cerebro.actions(out.replace(/<think>[\s\S]*?(<\/think>|$)/g,''),st,todayS());a.content=r.text||'…';paint()}
+    /* Si ha pedido un bloque, se pone directamente; si es idea de la IA, queda en un botón */
+    const put=Cerebro.wantsBlock(q)?r.actions.filter(x=>x.type==='block'):[];
+    if(put.length){checkpoint();put.forEach(x=>{S.blocks.push({id:uid(),done:false,...x.block});x.ok=true});a.content=a.content.replace(/\s*Pulsa el botón para guardarlo\.?/i,'')+'\n\nAñadido al Planificador.';save();toast('Añadido al Planificador',undoLast)}
     a.actions=[...r.actions,...Cerebro.moodAction(q,todayS())];if(!r.text)a.content=r.actions.length?'¿Lo apunto?':'No me ha salido la respuesta. Prueba otra vez.';
   }catch(e){a.content='Error: '+(e&&e.message||e)}
   IA.busy=false;if(UI.view==='ia'){render();const t=document.getElementById('iaText');if(t)t.focus()}
@@ -1866,7 +1886,10 @@ document.addEventListener('click',e=>{
   else if(d.iaq)iaAsk(d.iaq);
   else if(d.iastop!==undefined)IA.engine.interruptGenerate();
   else if(d.iaclear!==undefined){if(!IA.busy){IA.msgs=[];render()}}
-  else if(d.iaadd){const[i,k]=d.iaadd.split(':'),x=IA.msgs[i]?.actions?.[k];if(!x||x.ok)return;checkpoint();x.ok=true;
+  else if(d.iaadd){const[i,k]=d.iaadd.split(':'),x=IA.msgs[i]?.actions?.[k];if(!x||x.ok)return;
+    if(x.type==='goplan'){UI.weekRef=x.date;UI.view='plan';render();return}
+    checkpoint();x.ok=true;
+    if(x.type==='block'){S.blocks.push({id:uid(),done:false,...x.block});save();render();toast('Añadido al Planificador',undoLast);return}
     if(x.type==='mode'){setIa({mode:{date:todayS(),m:x.mode}});toast('Hoy, menos carga');return}
     if(x.type==='busy'){setIa({busy:[...iaCfg().busy,{date:x.date,start:x.start,end:x.end,title:x.title}]});toast('Plan guardado en Hoy');return}
     const cl=S.classes.filter(c=>c.day===pd(x.date).getDay()&&c.subj===x.subj).sort((p,q)=>toMin(p.start)-toMin(q.start))[0];
@@ -1874,7 +1897,8 @@ document.addEventListener('click',e=>{
     else S.tasks.push({id:uid(),done:false,kind:'',subj:x.subj,title:x.title,due:x.date,time:cl?cl.start:'23:59',prio:1,notes:''});
     save();render();toast('Apuntado')}
 });
-document.addEventListener('submit',e=>{if(e.target.id!=='iaForm')return;e.preventDefault();iaAsk(document.getElementById('iaText').value.trim())});
+document.addEventListener('submit',e=>{if(e.target.id!=='iaForm')return;e.preventDefault();const q=document.getElementById('iaText').value.trim();if(!q||IA.busy||!IA.engine)return;IA.draft='';iaAsk(q)});
+document.addEventListener('input',e=>{if(e.target.id==='iaText')IA.draft=e.target.value});
 /* ---------- Toast ---------- */
 let toastT;
 function toast(msg,undoFn){
@@ -1949,10 +1973,10 @@ function act(fn,msg){checkpoint();fn();save();render();if(msg)toast(msg,undoLast
 let CLIP=null;
 const getObj=(type,id)=>(({task:S.tasks,block:S.blocks,exam:S.exams,class:S.classes,grade:S.grades,routine:S.routines})[type]||[]).find(x=>x.id===id);
 const nextDay=d=>ds(addDays(pd(d),1));
-function dupBlock(o,date){const n={...o,id:uid(),done:false};if(date)n.date=date;else if(o.start){const d=toMin(o.end)-toMin(o.start),st=toMin(o.end);if(st+d<=1439){n.start=fromMin(st);n.end=fromMin(st+d)}}S.blocks.push(n);return n}
+function dupBlock(o,date){const n={...o,id:uid(),done:false,key:undefined,kdate:undefined};if(date)n.date=date;else if(o.start){const d=toMin(o.end)-toMin(o.start),st=toMin(o.end);if(st+d<=1439){n.start=fromMin(st);n.end=fromMin(st+d)}}S.blocks.push(n);return n}
 function pasteAt(date,min){
   if(!CLIP)return;const o=CLIP.data;
-  if(CLIP.type==='block'){const n={...o,id:uid(),done:false,date};if(o.start&&min!=null){const d=toMin(o.end)-toMin(o.start);n.start=fromMin(min);n.end=fromMin(Math.min(1439,min+d))}act(()=>S.blocks.push(n),'Bloque pegado')}
+  if(CLIP.type==='block'){const n={...o,id:uid(),done:false,date,key:undefined,kdate:undefined};if(o.start&&min!=null){const d=toMin(o.end)-toMin(o.start);n.start=fromMin(min);n.end=fromMin(Math.min(1439,min+d))}act(()=>S.blocks.push(n),'Bloque pegado')}
   else if(CLIP.type==='task')act(()=>S.tasks.push({...o,id:uid(),done:false,doneAt:null,due:date}),'Deber pegado');
   else if(CLIP.type==='exam')act(()=>S.exams.push({...o,id:uid(),grade:null,date,topics:o.topics.map(t=>({...t,done:false}))}),'Examen pegado');
 }
@@ -2015,7 +2039,7 @@ function getCtx(target,x,y){
       CLIP?['Pegar aquí',I.paste,()=>pasteAt(date,m),'V']:null,
       '-',
       ['Marcar todo el día como hecho',I.check,()=>act(()=>S.blocks.forEach(b=>{if(b.date===date)b.done=true}),'Día completado')],
-      ['Vaciar este día',I.trash,()=>act(()=>{S.blocks=S.blocks.filter(b=>b.date!==date)},'Bloques del día borrados'),'','danger']].filter(Boolean)};
+      ['Vaciar este día',I.trash,()=>act(()=>{hideAuto(AUTO.filter(b=>b.date===date));S.blocks=S.blocks.filter(b=>b.date!==date)},'Bloques del día borrados'),'','danger']].filter(Boolean)};
   }
   const hcol=target.closest&&target.closest('[data-hcol]');
   if(hcol){const r=hcol.getBoundingClientRect();const m=Math.round((+hcol.dataset.st+(y-r.top)/PX-15)/15)*15;
